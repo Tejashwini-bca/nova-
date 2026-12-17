@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA STORE</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial;background:#f7f6f2;color:#222}
+header{padding:20px 7%;display:flex;justify-content:space-between;align-items:center;background:white}
+.logo{color:#82983e;font-size:23px;font-weight:bold}
+nav{display:flex;gap:15px;align-items:center}
+button,.btn{border:0;background:#20211f;color:white;padding:12px 18px;border-radius:25px;cursor:pointer}
+.hero{background:#eceee6;padding:85px 10%;min-height:370px}
+.hero h1{font-size:55px;margin:20px 0}
+.hero span{color:#849b38}
+.hero p{margin-bottom:25px}
+#shop{padding:60px 7%}
+#shop h2{margin-bottom:20px}
+input{padding:12px;border:1px solid #ddd;border-radius:20px;margin:8px 0}
+#search{width:100%;max-width:350px}
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:25px}
+.card{background:white;padding:18px;border-radius:15px;text-align:center;box-shadow:0 4px 15px #0001}
+.emoji{font-size:65px;background:#eceee6;padding:20px;border-radius:12px}
+.card h3,.card p{margin:12px}
+#cart{padding:45px 7%;background:#eceee6}
+#cart input{display:block;width:100%;max-width:350px}
+#items p{margin:12px 0}
+footer{text-align:center;padding:30px;background:#20211f;color:white}
+@media(max-width:650px){
+.products{grid-template-columns:repeat(2,1fr);gap:10px}
+.hero h1{font-size:40px}
+header{padding:15px 4%}
+nav{gap:7px;font-size:12px}
+.card{padding:10px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2 class="logo">✳ NOVA STORE</h2>
+<nav>
+<a href="#" style="color:#222">Home</a>
+<a href="#shop" style="color:#222">Shop</a>
+<button onclick="showCart()">🛒 <span id="count">0</span></button>
+</nav>
+</header>
+
+<section class="hero">
+<p>THE EVERYDAY COLLECTION</p>
+<h1>Find Your<br><span>Next Favourite.</span></h1>
+<p>Discover amazing products for your everyday life.</p>
+<a href="#shop" class="btn">Explore Collection ↗</a>
+</section>
+
+<section id="shop">
+<h2>Shop the Good Stuff.</h2>
+<input id="search" placeholder="Search products..." oninput="render()">
+<div class="products" id="products"></div>
+</section>
+
+<section id="cart">
+<h2>🛒 Your Shopping Bag</h2>
+<div id="items">Your cart is empty.</div>
+<h3>Total: ₹<span id="total">0</span></h3>
+<br>
+<input id="customer" placeholder="Your name">
+<input id="email" type="email" placeholder="Your email">
+<br><br>
+<button onclick="checkout()">Place Order</button>
+</section>
+
+<footer>
+<h2>✳ NOVA STORE</h2>
+<p>Everyday things. Extraordinary feeling.</p>
+<p>© 2026 NOVA STORE</p>
+</footer>
+
+<script>
+const products=[
+{id:1,name:"Aura Headphones",price:2499,emoji:"🎧",desc:"Premium sound"},
+{id:2,name:"Cloud Sneakers",price:1899,emoji:"👟",desc:"Daily comfort"},
+{id:3,name:"Luma Desk Lamp",price:1299,emoji:"💡",desc:"Modern lighting"},
+{id:4,name:"Orbit Smart Watch",price:3299,emoji:"⌚",desc:"Smart lifestyle"},
+{id:5,name:"Bloom Tote Bag",price:899,emoji:"👜",desc:"Everyday bag"},
+{id:6,name:"Terra Bottle",price:599,emoji:"🧴",desc:"Reusable bottle"}
+];
+
+let cart=[];
+
+function render(){
+let search=document.getElementById("search").value.toLowerCase();
+document.getElementById("products").innerHTML=
+products.filter(p=>p.name.toLowerCase().includes(search))
+.map(p=>`
+<div class="card">
+<div class="emoji">${p.emoji}</div>
+<h3>${p.name}</h3>
+<p>${p.desc}</p>
+<h3>₹${p.price}</h3>
+<button onclick="addCart(${p.id})">Add to Cart +</button>
+</div>`).join("");
+}
+
+function addCart(id){
+let p=products.find(x=>x.id===id);
+let item=cart.find(x=>x.id===id);
+if(item)item.qty++;
+else cart.push({...p,qty:1});
+updateCart();
+}
+
+function changeQty(id,n){
+let item=cart.find(x=>x.id===id);
+item.qty+=n;
+cart=cart.filter(x=>x.qty>0);
+updateCart();
+}
+
+function updateCart(){
+document.getElementById("count").innerText=
+cart.reduce((s,p)=>s+p.qty,0);
+
+document.getElementById("items").innerHTML=
+cart.length?cart.map(p=>`
+<p>${p.emoji} ${p.name} × ${p.qty}
+<button onclick="changeQty(${p.id},-1)">−</button>
+<button onclick="changeQty(${p.id},1)">+</button>
+</p>`).join(""):"Your cart is empty.";
+
+document.getElementById("total").innerText=
+cart.reduce((s,p)=>s+p.price*p.qty,0);
+}
+
+function showCart(){
+document.getElementById("cart").scrollIntoView({behavior:"smooth"});
+}
+
+function checkout(){
+let name=document.getElementById("customer").value;
+let email=document.getElementById("email").value;
+
+if(!name||!email||!email.includes("@")||!cart.length){
+alert("Enter valid details and add products!");
+return;
+}
+
+let total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+alert("Thank you "+name+"! Your demo order total is ₹"+total);
+
+cart=[];
+updateCart();
+document.getElementById("customer").value="";
+document.getElementById("email").value="";
+}
+
+render();
+</script>
+
+</body>
+</html>
